@@ -67,6 +67,13 @@
       phone.textContent = config.contact.phone;
     }
 
+    const whatsapp = select("#whatsappLink");
+    if (whatsapp) {
+      whatsapp.href =
+        config.contact.whatsapp ||
+        `https://wa.me/${config.contact.tel.replace(/[^\d]/g, "")}`;
+    }
+
     const audio = select("#backgroundMusic");
     audio.src = config.media.music;
     audio.load();
@@ -203,6 +210,93 @@
     select(".scroll-cue")?.addEventListener("click", (event) => {
       event.stopPropagation();
     });
+
+    if (window.location.search.includes("preview=open")) {
+      hero.classList.remove("is-closed", "is-loading");
+      hero.classList.add("is-open", "content-revealed");
+      document.body.classList.remove("intro-locked");
+      document.querySelectorAll(".reveal").forEach((element) => {
+        element.classList.add("is-visible");
+      });
+      select("#dateActions")?.removeAttribute("hidden");
+
+      if (new URLSearchParams(window.location.search).has("flat")) {
+        hero.style.minHeight = "900px";
+      }
+
+      const scrollTarget = new URLSearchParams(window.location.search).get("scrollto");
+      if (scrollTarget) {
+        const target = document.querySelector(scrollTarget);
+        if (target) {
+          document.documentElement.style.scrollBehavior = "auto";
+          window.scrollTo(0, target.offsetTop);
+        }
+      }
+    }
+  }
+
+  function escapeIcs(value) {
+    return String(value ?? "")
+      .replace(/\\/g, "\\\\")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,")
+      .replace(/\r?\n/g, "\\n");
+  }
+
+  function initializeCalendar() {
+    const button = select("#addToCalendarBtn");
+    const calendar = config.calendar;
+
+    if (!button || !calendar) return;
+
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+
+      const stamp = new Date()
+        .toISOString()
+        .replace(/[-:]/g, "")
+        .replace(/\.\d{3}Z$/, "Z");
+
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Ahmed Ali Khan Engagement//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "BEGIN:VTIMEZONE",
+        `TZID:${calendar.timezone}`,
+        "BEGIN:STANDARD",
+        "DTSTART:19700101T000000",
+        "TZOFFSETFROM:+0500",
+        "TZOFFSETTO:+0500",
+        "TZNAME:PKT",
+        "END:STANDARD",
+        "END:VTIMEZONE",
+        "BEGIN:VEVENT",
+        `UID:ahmed-engagement-${calendar.start}@invitation`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;TZID=${calendar.timezone}:${calendar.start}`,
+        `DTEND;TZID=${calendar.timezone}:${calendar.end}`,
+        `SUMMARY:${escapeIcs(calendar.title)}`,
+        `DESCRIPTION:${escapeIcs(calendar.description)}`,
+        `LOCATION:${escapeIcs(calendar.location)}`,
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ];
+
+      const blob = new Blob([`${lines.join("\r\n")}\r\n`], {
+        type: "text/calendar;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = calendar.filename || "engagement-invitation.ics";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
   }
 
   function initializeMusic() {
@@ -262,119 +356,158 @@
 
     if (!canvas || !card) return;
 
+    const BASE = 220;
+    const center = BASE / 2;
+    const brushRadius = 26;
+
     let drawing = false;
     let revealed = false;
     let lastCheck = 0;
+
+    /* Draw the scalloped brushed-gold wax seal */
+    function drawWaxSeal(context) {
+      context.clearRect(0, 0, BASE, BASE);
+      context.globalCompositeOperation = "source-over";
+      context.globalAlpha = 1;
+
+      /* Organic scalloped outer edge */
+      const goldGradient = context.createLinearGradient(20, 20, BASE - 20, BASE - 20);
+      goldGradient.addColorStop(0, "#E6C88A");
+      goldGradient.addColorStop(0.3, "#C59B48");
+      goldGradient.addColorStop(0.55, "#F0D79E");
+      goldGradient.addColorStop(0.8, "#A2732C");
+      goldGradient.addColorStop(1, "#D4AF5A");
+
+      context.beginPath();
+      const lobes = 10;
+      const baseRadius = 96;
+
+      for (let step = 0; step <= 360; step += 1) {
+        const radians = (step * Math.PI) / 180;
+        const wobble =
+          Math.sin(radians * lobes) * 2.4 + Math.cos(radians * 4) * 1.4;
+        const radius = baseRadius + wobble;
+        const x = center + radius * Math.cos(radians);
+        const y = center + radius * Math.sin(radians);
+
+        if (step === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+
+      context.closePath();
+      context.fillStyle = goldGradient;
+      context.fill();
+
+      /* Wax speckle texture */
+      context.save();
+      context.clip();
+
+      for (let i = 0; i < 150; i += 1) {
+        context.globalAlpha = 0.05 + Math.random() * 0.12;
+        context.fillStyle = Math.random() > 0.5 ? "#FFF6DF" : "#7A5418";
+        context.beginPath();
+        context.arc(
+          Math.random() * BASE,
+          Math.random() * BASE,
+          0.4 + Math.random() * 1.2,
+          0,
+          Math.PI * 2,
+        );
+        context.fill();
+      }
+
+      context.restore();
+      context.globalAlpha = 1;
+
+      /* Raised wax rim bevel */
+      context.lineWidth = 4;
+      context.strokeStyle = "rgba(255, 245, 220, 0.55)";
+      context.stroke();
+
+      /* Recessed seal rings */
+      context.beginPath();
+      context.arc(center, center, 76, 0, Math.PI * 2);
+      context.lineWidth = 2;
+      context.strokeStyle = "rgba(92, 62, 18, 0.4)";
+      context.stroke();
+
+      context.beginPath();
+      context.arc(center, center, 70, 0, Math.PI * 2);
+      context.lineWidth = 1;
+      context.setLineDash([3, 3]);
+      context.strokeStyle = "rgba(92, 62, 18, 0.35)";
+      context.stroke();
+      context.setLineDash([]);
+
+      /* Embossed swipe icon */
+      context.strokeStyle = "#5C3E12";
+      context.fillStyle = "#5C3E12";
+      context.lineWidth = 2;
+      context.lineCap = "round";
+
+      context.beginPath();
+      context.arc(center, center - 16, 17, Math.PI * 1.15, Math.PI * 1.85);
+      context.stroke();
+
+      context.beginPath();
+      context.moveTo(center - 15, center - 25);
+      context.lineTo(center - 11, center - 30);
+      context.lineTo(center - 7, center - 24);
+      context.stroke();
+
+      context.font = 'bold 11px "DM Sans", sans-serif';
+      context.textAlign = "center";
+      context.fillText("✦", center - 30, center - 20);
+      context.fillText("✦", center + 30, center - 14);
+
+      /* Embossed RUB TO REVEAL typography */
+      context.font = '700 14px "DM Sans", sans-serif';
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+
+      context.fillStyle = "rgba(255, 248, 228, 0.5)";
+      context.fillText("RUB TO", center, center + 14);
+      context.fillText("REVEAL", center, center + 31);
+
+      context.fillStyle = "#5C3E12";
+      context.fillText("RUB TO", center, center + 13);
+      context.fillText("REVEAL", center, center + 30);
+
+      /* Switch to scratch-erase mode */
+      context.globalCompositeOperation = "destination-out";
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      context.lineWidth = brushRadius * 2;
+    }
 
     function prepareCanvas() {
       if (revealed || !canvas.isConnected) return;
 
       const rect = canvas.getBoundingClientRect();
+
+      if (!rect.width) {
+        window.requestAnimationFrame(prepareCanvas);
+        return;
+      }
+
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const context = canvas.getContext("2d", { willReadFrequently: true });
+      const unit = (rect.width * ratio) / BASE;
 
       canvas.width = Math.round(rect.width * ratio);
       canvas.height = Math.round(rect.height * ratio);
 
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-      const width = rect.width;
-      const height = rect.height;
-
-      /* Warm ivory base */
-      const gradient = context.createLinearGradient(0, 0, width, height);
-      const styles = getComputedStyle(document.documentElement);
-      const beige = styles.getPropertyValue("--beige").trim() || "#F3EBDD";
-      const goldSoft = styles.getPropertyValue("--gold-soft").trim() || "#E7D8BC";
-      const gold = styles.getPropertyValue("--gold").trim() || "#B4883F";
-
-      gradient.addColorStop(0, beige);
-      gradient.addColorStop(0.45, goldSoft);
-      gradient.addColorStop(0.72, "#DCC49A");
-      gradient.addColorStop(1, beige);
-
-      context.globalCompositeOperation = "source-over";
-      context.globalAlpha = 1;
-      context.fillStyle = gradient;
-      context.fillRect(0, 0, width, height);
-
-      /* Soft shimmer */
-      const shimmer = context.createLinearGradient(0, 0, width, height);
-      shimmer.addColorStop(0, "rgba(255,255,255,0)");
-      shimmer.addColorStop(0.35, "rgba(255,255,255,0.16)");
-      shimmer.addColorStop(0.5, "rgba(255,255,255,0.3)");
-      shimmer.addColorStop(0.65, "rgba(255,255,255,0.14)");
-      shimmer.addColorStop(1, "rgba(255,255,255,0)");
-
-      context.fillStyle = shimmer;
-      context.fillRect(0, 0, width, height);
-
-      /* Fine gold glitter */
-      const glitterCount = Math.min(1100, Math.round((width * height) / 120));
-
-      for (let i = 0; i < glitterCount; i += 1) {
-        const x = Math.random() * width;
-        const y = Math.random() * height;
-        const size = 0.25 + Math.random() * 1.15;
-        const brightness = 0.15 + Math.random() * 0.5;
-
-        context.globalAlpha = brightness;
-        context.fillStyle = Math.random() > 0.18 ? gold : "#FFFFFF";
-
-        context.beginPath();
-        context.arc(x, y, size, 0, Math.PI * 2);
-        context.fill();
-      }
-
-      /* Bright sparkles */
-      const sparkleCount = Math.max(20, Math.round(width / 12));
-
-      for (let i = 0; i < sparkleCount; i += 1) {
-        const x = Math.random() * width;
-        const y = Math.random() * height;
-        const size = 1 + Math.random() * 2.1;
-
-        context.globalAlpha = 0.3 + Math.random() * 0.45;
-        context.strokeStyle = Math.random() > 0.25 ? gold : "#FFFFFF";
-        context.lineWidth = 0.55;
-
-        context.beginPath();
-        context.moveTo(x - size, y);
-        context.lineTo(x + size, y);
-        context.moveTo(x, y - size);
-        context.lineTo(x, y + size);
-        context.stroke();
-      }
-
-      /* Fine paper texture */
-      for (let i = 0; i < 350; i += 1) {
-        const x = Math.random() * width;
-        const y = Math.random() * height;
-
-        context.globalAlpha = 0.06 + Math.random() * 0.1;
-        context.fillStyle = "#FFFFFF";
-        context.fillRect(
-          x,
-          y,
-          Math.random() * 0.7 + 0.15,
-          Math.random() * 0.7 + 0.15,
-        );
-      }
-
-      context.globalAlpha = 1;
-
-      /* Scratching mode */
-      context.globalCompositeOperation = "destination-out";
-      context.lineCap = "round";
-      context.lineJoin = "round";
-      context.lineWidth = 42;
+      context.setTransform(unit, 0, 0, unit, 0, 0);
+      drawWaxSeal(context);
     }
 
     function pointerPosition(event) {
       const rect = canvas.getBoundingClientRect();
+      const scale = BASE / rect.width;
+
       return {
-        x: event.clientX - rect.left,
-        y: event.clientY - rect.top,
+        x: (event.clientX - rect.left) * scale,
+        y: (event.clientY - rect.top) * scale,
       };
     }
 
@@ -387,6 +520,10 @@
       const position = pointerPosition(event);
       const context = canvas.getContext("2d", { willReadFrequently: true });
 
+      context.beginPath();
+      context.moveTo(position.x, position.y);
+      context.arc(position.x, position.y, brushRadius, 0, Math.PI * 2);
+      context.fill();
       context.beginPath();
       context.moveTo(position.x, position.y);
     }
@@ -427,9 +564,15 @@
       drawing = false;
 
       card.classList.add("is-revealed", "is-visible");
+      canvas.classList.add("is-revealed");
+
       if (heading) heading.textContent = "The date is set";
       if (note) note.textContent = "We would be delighted to celebrate with you.";
-      canvas.remove();
+
+      const dateActions = select("#dateActions");
+      if (dateActions) dateActions.hidden = false;
+
+      window.setTimeout(() => canvas.remove(), 650);
       createPetalShower();
     }
 
@@ -639,7 +782,15 @@
 
       Object.entries(values).forEach(([id, value]) => {
         const element = select(`#${id}`);
-        if (element) element.textContent = String(value).padStart(2, "0");
+        if (!element) return;
+
+        const next = String(value).padStart(2, "0");
+        if (element.textContent === next) return;
+
+        element.textContent = next;
+        element.classList.remove("tick");
+        void element.offsetWidth;
+        element.classList.add("tick");
       });
     }
 
@@ -651,6 +802,7 @@
     applyConfig();
     initializeOpening();
     initializeMusic();
+    initializeCalendar();
     initializeRevealAnimations();
     initializeScratchCard();
     initializeCountdown();

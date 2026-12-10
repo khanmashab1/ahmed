@@ -60,6 +60,19 @@ window.INVITATION_CONFIG = {
     label: "For RSVP",
     phone: "0313 6857787",
     tel: "+923136857787",
+    whatsapp:
+      "https://wa.me/923136857787?text=Assalamu%20Alaikum%21%20Confirming%20my%20attendance%20for%20Ahmed%20Ali%20Khan%27s%20Engagement%20on%20Saturday%2C%20December%2012%2C%202026.",
+  },
+
+  calendar: {
+    title: "Engagement Ceremony — Ahmed Ali Khan",
+    description:
+      "You are cordially invited to the Engagement Ceremony of Ahmed Ali Khan at Sangam Marquee.",
+    location: "Sangam Marquee, Kalapul, Murree Road",
+    timezone: "Asia/Karachi",
+    start: "20261212T190000",
+    end: "20261212T230000",
+    filename: "Ahmed-Ali-Khan-Engagement.ics",
   },
 
   theme: {

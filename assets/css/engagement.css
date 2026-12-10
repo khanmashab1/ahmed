@@ -296,10 +296,19 @@ main {
   letter-spacing: 0.42em;
   text-transform: uppercase;
   color: var(--ink);
-  padding: 14px 26px;
-  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  background: rgba(255, 255, 255, 0.92);
+  padding: 15px 32px;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 60%, transparent);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 6px 22px rgba(162, 115, 44, 0.24);
+  cursor: pointer;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
   animation: tap-pulse 2.6s ease-in-out infinite;
+}
+
+.hero.is-closed:not(.is-loading) .tap-hint:hover {
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(162, 115, 44, 0.36);
 }
 
 .hero.is-loading {
@@ -334,9 +343,9 @@ main {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 760px;
+  max-width: 440px;
   margin: auto;
-  padding: 52px 36px 44px;
+  padding: 112px 38px 44px;
   color: var(--ink);
   opacity: 0;
   transform: translateY(26px);
@@ -346,23 +355,18 @@ main {
     transform 1.3s cubic-bezier(0.16, 0.75, 0.25, 1);
 }
 
-.hero.content-revealed .hero-content::before {
-  content: "";
+.hero-arch {
   position: absolute;
   inset: 0;
   z-index: -1;
-  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
-  background:
-    linear-gradient(
-      180deg,
-      rgba(252, 249, 243, 0.97) 0%,
-      rgba(251, 247, 239, 0.93) 55%,
-      rgba(247, 241, 230, 0.95) 100%
-    );
-  box-shadow:
-    0 34px 90px rgba(36, 30, 26, 0.22),
-    inset 0 0 0 5px rgba(255, 255, 255, 0.4);
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 28px 60px rgba(36, 30, 26, 0.28));
   pointer-events: none;
+}
+
+.hero-arch-trim {
+  opacity: 0.85;
 }
 
 .hero:not(.content-revealed) .hero-content {
@@ -380,9 +384,11 @@ main {
 }
 
 .bismillah {
-  margin: 0 0 4px;
+  width: 78%;
+  max-width: 245px;
+  margin: 0 auto 4px;
   font-family: var(--font-arabic);
-  font-size: clamp(1.7rem, 5vw, 2.4rem);
+  font-size: clamp(1.05rem, 3.8vw, 1.35rem);
   line-height: 1.3;
   color: #8f6420;
 }
@@ -417,11 +423,11 @@ main {
 }
 
 .hero-welcome {
-  margin: 0 0 22px;
-  font-size: 0.72rem;
+  margin: 0 0 20px;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.24em;
-  line-height: 1.7;
+  letter-spacing: 0.18em;
+  line-height: 1.75;
   text-transform: uppercase;
   white-space: pre-line;
   color: #493d33;
@@ -431,29 +437,31 @@ main {
   margin: 0;
   max-width: 100%;
   font-family: var(--font-script);
-  font-size: clamp(2.4rem, 10.5vw, 6.8rem);
+  font-size: clamp(2.5rem, 9vw, 3.4rem);
   font-weight: 400;
-  line-height: 0.95;
-  color: #1f1815;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  line-height: 1.05;
+  color: var(--gold);
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
   text-wrap: balance;
   overflow-wrap: break-word;
 }
 
 .hero-occasion {
   display: inline-block;
-  margin: 24px auto 22px;
-  padding: 9px 22px 9px 26px;
-  border: 1px solid color-mix(in srgb, var(--gold) 62%, transparent);
+  margin: 20px auto 20px;
+  padding: 10px 26px 10px 30px;
+  border: 1.5px solid var(--gold);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 8px 24px rgba(36, 30, 26, 0.08);
-  font-size: 0.72rem;
+  outline: 1px solid rgba(162, 115, 44, 0.45);
+  outline-offset: -4px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 14px rgba(162, 115, 44, 0.14);
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.5em;
-  text-indent: 0.5em;
+  letter-spacing: 0.38em;
+  text-indent: 0.38em;
   text-transform: uppercase;
-  color: #7c5718;
+  color: var(--gold);
 }
 
 .hero-closing {
@@ -471,7 +479,7 @@ main {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  margin-top: 42px;
+  margin-top: 36px;
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.32em;
@@ -485,22 +493,19 @@ main {
   color: var(--gold);
 }
 
-.scroll-cue i {
-  width: 1px;
-  height: 38px;
-  background: linear-gradient(var(--gold), transparent);
-  animation: cue-drift 2.2s ease-in-out infinite;
+.scroll-chevron {
+  animation: gentle-bounce 2s ease-in-out infinite;
 }
 
-@keyframes cue-drift {
+@keyframes gentle-bounce {
   0%,
   100% {
     transform: translateY(0);
-    opacity: 0.9;
+    opacity: 0.85;
   }
   50% {
-    transform: translateY(6px);
-    opacity: 0.5;
+    transform: translateY(5px);
+    opacity: 1;
   }
 }
 
@@ -634,44 +639,50 @@ main {
 
 .scratch-wrap {
   position: relative;
-  aspect-ratio: 1.6;
-  overflow: hidden;
   width: 100%;
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  box-shadow: 0 22px 55px rgba(44, 36, 32, 0.1);
+  max-width: 380px;
+  aspect-ratio: 360 / 320;
+  margin: 26px auto 0;
+  filter: drop-shadow(0 18px 38px rgba(36, 30, 26, 0.14));
+}
+
+.scratch-arch {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .date-reveal {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 22px;
+  padding: 92px 34px 24px;
   text-align: center;
   color: var(--ink);
+  opacity: 0;
+  transform: scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
-.date-reveal::before {
-  content: "";
-  position: absolute;
-  inset: 22px 18%;
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  border-radius: 50% 50% 4px 4px / 33% 33% 4px 4px;
-}
-
-.date-reveal > * {
-  position: relative;
-  z-index: 1;
+.scratch-wrap.is-revealed .date-reveal {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
 }
 
 .date-kicker {
-  margin: 0 0 8px;
-  font-size: 0.64rem;
+  margin: 0 0 6px;
+  font-size: 0.62rem;
   font-weight: 650;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.28em;
   line-height: 1;
   text-transform: uppercase;
   color: var(--gold);
@@ -679,10 +690,10 @@ main {
 
 .date-reveal strong {
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 6.4vw, 3.9rem);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  font-size: clamp(1.25rem, 5.2vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
   color: var(--ink);
 }
 
@@ -690,36 +701,50 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-top: 12px;
+  gap: 8px;
+  margin-top: 8px;
   font-family: var(--font-display);
-  font-size: 0.95rem;
-  letter-spacing: 0.1em;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .date-day i {
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   background: var(--gold);
   transform: rotate(45deg);
 }
 
 .scratch-canvas {
   position: absolute;
-  inset: 0;
+  top: 56%;
+  left: 50%;
   z-index: 3;
-  width: 100%;
-  height: 100%;
-  cursor: crosshair;
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: grab;
   touch-action: none;
-  transition: opacity 0.7s ease, transform 0.8s ease;
+  filter: drop-shadow(0 10px 18px rgba(107, 74, 24, 0.32));
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.scratch-canvas:active {
+  cursor: grabbing;
 }
 
 .scratch-canvas:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
+}
+
+.scratch-canvas.is-revealed {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.08);
+  pointer-events: none;
 }
 
 .scratch-wrap.is-revealed {
@@ -747,6 +772,34 @@ main {
   color: var(--muted);
 }
 
+.date-actions {
+  margin: 14px auto 0;
+  text-align: center;
+}
+
+.date-calendar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 18px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gold);
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+
+.date-calendar-btn:hover {
+  background: var(--gold);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
 /* ==================== COUNTDOWN ==================== */
 
 .countdown-section {
@@ -754,38 +807,137 @@ main {
 }
 
 .countdown {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  max-width: 720px;
+  max-width: 380px;
   margin: 0 auto;
 }
 
-.countdown div {
+/* Mughal Arch Timepiece Plaque */
+.timer-plaque {
+  position: relative;
+  margin-top: 26px;
+  padding: 62px 20px 24px;
+  filter: drop-shadow(0 12px 24px rgba(162, 115, 44, 0.14));
+}
+
+.plaque-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Single-row split-flap capsules */
+.flap-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  width: 100%;
+}
+
+.flap-capsule {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 88px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 22px 6px 18px;
-  background: var(--background);
-  border: 1px solid color-mix(in srgb, var(--gold-soft) 85%, transparent);
+  justify-content: center;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f8f2e6 49%,
+    #efe5d1 50%,
+    #fbf8f2 100%
+  );
+  border: 1.5px solid var(--gold);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2px 4px rgba(162, 115, 44, 0.12),
+    0 4px 10px rgba(36, 30, 26, 0.08);
+  overflow: hidden;
 }
 
-.countdown strong {
+.flap-split-line {
+  position: absolute;
+  top: 46%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(162, 115, 44, 0.32);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+}
+
+.flap-hinge {
+  position: absolute;
+  top: calc(46% - 5px);
+  width: 3px;
+  height: 10px;
+  background: linear-gradient(180deg, #d4af37, #8f6322);
+  border-radius: 1px;
+  z-index: 2;
+}
+
+.flap-hinge.is-left {
+  left: 0;
+}
+
+.flap-hinge.is-right {
+  right: 0;
+}
+
+.flap-number {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 6.5vw, 2.9rem);
-  font-weight: 400;
+  font-size: clamp(1.35rem, 5.6vw, 1.75rem);
+  font-weight: 600;
   line-height: 1;
-  color: var(--ink);
+  color: var(--gold);
   font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
 }
 
-.countdown span {
-  font-size: clamp(0.5rem, 1.9vw, 0.6rem);
+.flap-number.tick {
+  animation: flap-pulse 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes flap-pulse {
+  0% {
+    transform: scaleY(0.85);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.flap-label {
+  position: relative;
+  z-index: 1;
+  font-size: 0.54rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.1em;
   color: var(--muted);
+  text-transform: uppercase;
+}
+
+.flap-colon {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 0.42rem;
+  color: var(--gold);
+  opacity: 0.85;
 }
 
 /* ==================== VENUE ==================== */
@@ -894,6 +1046,33 @@ main {
   color: var(--ink);
 }
 
+.venue-actions {
+  margin-top: 18px;
+}
+
+.venue-whatsapp-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 30px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gold);
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+
+.venue-whatsapp-button:hover {
+  background: var(--gold);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
 /* ==================== CLOSING ==================== */
 
 .closing-section {
@@ -983,15 +1162,24 @@ main {
   }
 
   .hero-content {
-    padding: 38px 20px 34px;
+    padding: 104px 22px 34px;
   }
 
-  .countdown {
-    gap: 6px;
+  .timer-plaque {
+    padding: 58px 14px 22px;
   }
 
-  .countdown div {
-    padding: 16px 3px 12px;
+  .flap-row {
+    gap: 4px;
+  }
+
+  .flap-capsule {
+    height: 80px;
+  }
+
+  .flap-label {
+    font-size: 0.5rem;
+    letter-spacing: 0.06em;
   }
 
   .ayat-card {
@@ -1002,8 +1190,17 @@ main {
     padding: 44px 20px 40px;
   }
 
-  .date-reveal::before {
-    inset: 16px 9%;
+  .scratch-wrap {
+    max-width: 340px;
+  }
+
+  .date-reveal {
+    padding: 82px 26px 20px;
+  }
+
+  .scratch-canvas {
+    width: 156px;
+    height: 156px;
   }
 
   .music-toggle {

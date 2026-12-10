@@ -7,9 +7,9 @@ A complete, self-contained digital engagement invitation with a white-and-gold t
 - **Preloaded Opening**: The full video and music download before the "Tap to open" button unlocks, so playback stays smooth on slow connections (with a safety fallback).
 - **Video Hero**: A tap-to-open door video leads into the invitation, with a poster image shown instantly while loading.
 - **Qur'anic Verse**: Surah Ar-Rum 30:21, with Arabic, translation, and reference.
-- **Scratch-to-Reveal Date**: An interactive canvas that reveals the engagement date with a petal celebration.
+- **Scratch-to-Reveal Date**: An interactive canvas that reveals the engagement date with a petal celebration, plus a one-tap "Add to Calendar" (.ics) download.
 - **Live Countdown**: Days, hours, minutes, and seconds until the engagement, kept on one row on every screen size.
-- **Venue & Maps**: Sangam Marquee details with a direct Google Maps button and an RSVP call link.
+- **Venue & Maps**: Sangam Marquee details with a direct Google Maps button, a tap-to-call RSVP link, and a WhatsApp RSVP button.
 - **Background Music**: Starts when the invitation opens, with an on-screen play/pause toggle.
 - **Fully Local**: All media, music, and web fonts are bundled in the repository; no external requests are required.
 
