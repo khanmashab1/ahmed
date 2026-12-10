@@ -1,19 +1,9 @@
 /**
  * INVITATION INTERACTIONS
  * -----------------------
- * This file controls the opening, music, scratch card, gallery, countdown,
- * reveal animations, and demo RSVP state. Client content lives in config.js.
+ * Opening, music, scratch card, countdown, scroll reveals and petals.
+ * Client content lives in config.js.
  */
- 
- document.addEventListener("contextmenu", (event) => {
-  event.preventDefault();
-});
-
-document.addEventListener("dragstart", (event) => {
-  if (event.target instanceof HTMLImageElement) {
-    event.preventDefault();
-  }
-});
 
 (function () {
   "use strict";
@@ -40,23 +30,6 @@ document.addEventListener("dragstart", (event) => {
     return element;
   }
 
-  function setName(element, fullName) {
-    const [firstName, ...remainingNames] = fullName.split(" ");
-    const firstNameElement = createElement("span", "", firstName);
-
-    element.replaceChildren(firstNameElement, ` ${remainingNames.join(" ")}`);
-  }
-
-  function setCoupleNames(element) {
-    element.replaceChildren(
-      document.createTextNode(config.couple.groom.name.split(" ")[0]),
-      document.createTextNode(" "),
-      createElement("span", "", "&"),
-      document.createTextNode(" "),
-      document.createTextNode(config.couple.bride.name.split(" ")[0]),
-    );
-  }
-
   function applyConfig() {
     document.title = config.site.title;
 
@@ -70,234 +43,57 @@ document.addEventListener("dragstart", (event) => {
 
     const root = document.documentElement;
 
-Object.entries(config.theme).forEach(([name, value]) => {
-  root.style.setProperty(`--${name}`, value);
-});
+    Object.entries(config.theme).forEach(([name, value]) => {
+      root.style.setProperty(`--${name}`, value);
+    });
 
     selectAll("[data-bind]").forEach((element) => {
       const value = getValue(element.dataset.bind);
       element.textContent = value ?? "";
     });
 
-    setName(select("#brideName"), config.couple.bride.name);
-    setName(select("#groomName"), config.couple.groom.name);
-    setCoupleNames(select("#welcomeSignature"));
-    setCoupleNames(select("#closingNames"));
+    select("#groomName").textContent = config.groom.name;
+    select("#welcomeSignature").textContent = config.groom.name;
+    select("#closingNames").textContent = config.groom.name;
 
     select("#closingDetails").textContent =
-      `${config.wedding.date} · ${config.venue.name}`;
+      `${config.engagement.date} · ${config.venue.name}`;
 
     select("#mapLink").href = config.venue.mapUrl;
-    if (config.venue?.mapUrl && select("#walimaMapLink")) {
-      select("#walimaMapLink").href = config.venue.mapUrl;
-    }
-    if (config.nikkah?.mapUrl && select("#nikkahMapLink")) {
-      select("#nikkahMapLink").href = config.nikkah.mapUrl;
+
+    const phone = select("#contactPhone");
+    if (phone) {
+      phone.href = `tel:${config.contact.tel}`;
+      phone.textContent = config.contact.phone;
     }
 
     const audio = select("#backgroundMusic");
+    audio.src = config.media.music;
+    audio.load();
+
     const video = select("#introVideo");
     const videoSource = select("#introVideoSource");
 
-    audio.src = config.media.music;
-    video.poster = config.media.introPoster;
-    videoSource.src = config.media.introVideo;
-    video.load();
-
-    renderProgram();
-    renderPreWeddingEvents();
-    renderDressPalette();
-    renderGallery();
-  }
-
-  function renderProgram() {
-    const timeline = select("#programTimeline");
-    if (!timeline) return;
-
-    config.program.forEach((item, index) => {
-      const article = createElement("article");
-      const number = createElement(
-        "span",
-        "timeline-index",
-        String(index + 1).padStart(2, "0"),
-      );
-      const time = createElement("time", "", item.time);
-      const details = createElement("div");
-
-      details.append(
-        createElement("h3", "", item.title),
-        createElement("p", "", item.note),
-      );
-
-      article.append(number, time, details);
-      timeline.append(article);
-    });
-  }
-
-function renderPreWeddingEvents() {
-  const eventList = select("#preWeddingEvents");
-  if (!eventList) return;
-
-  config.preWeddingEvents.forEach((event) => {
-    const article = createElement("article");
-
-    const title = createElement("h3", "", event.name);
-
-    const dateTime = createElement("p");
-    dateTime.innerHTML = `
-      <span>${event.date}</span>
-      <span>⬩</span>
-      <span>${event.time}</span>
-    `;
-
-    const location = createElement("small", "", event.location);
-
-    const mapLink = createElement(
-      "a",
-      "event-map-link",
-      "View on Google Maps"
-    );
-
-    mapLink.href = event.mapLink;
-    mapLink.target = "_blank";
-    mapLink.rel = "noreferrer";
-
-    article.append(
-      title,
-      dateTime,
-      location,
-      mapLink
-    );
-
-    eventList.append(article);
-  });
-}
-
-  function renderDressPalette() {
-    const palette = select("#dressPalette");
-    if (!palette) return;
-
-    config.dressCode.swatches.forEach((color, index) => {
-      const swatch = createElement("i");
-      swatch.style.background = color;
-      swatch.style.setProperty("--swatch-delay", `${index * 0.08}s`);
-      palette.append(swatch);
-    });
-  }
-let activeSlide = 0;
-let galleryTimer;
-let touchStartX = 0;
-let touchStartY = 0;
-
-function renderGallery() {
-  const slides = select("#gallerySlides");
-  const dots = select("#galleryDots");
-
-  config.media.gallery.forEach((image, index) => {
-    const figure = createElement(
-      "figure",
-      `gallery-slide${index === 0 ? " is-active" : ""}`,
-    );
-
-    const photo = createElement("img");
-
-    photo.src = image.src;
-    photo.alt = image.alt;
-    photo.loading = index === 0 ? "eager" : "lazy";
-
-    figure.append(
-      photo,
-      createElement("figcaption", "", image.caption)
-    );
-
-    slides.append(figure);
-
-    const dot = createElement(
-      "button",
-      index === 0 ? "is-active" : ""
-    );
-
-    dot.type = "button";
-    dot.setAttribute("aria-label", `Show image ${index + 1}`);
-    dot.addEventListener("click", () => showSlide(index));
-
-    dots.append(dot);
-  });
-
-  const frame = select("#galleryFrame");
-
-  frame.addEventListener("pointerdown", (event) => {
-    touchStartX = event.clientX;
-    touchStartY = event.clientY;
-  });
-
-  frame.addEventListener("pointerup", (event) => {
-    const distanceX = touchStartX - event.clientX;
-    const distanceY = touchStartY - event.clientY;
-
-    /* Horizontal swipe */
-    if (Math.abs(distanceX) >= 45) {
-      showSlide(
-        distanceX > 0
-          ? (activeSlide + 1) % config.media.gallery.length
-          : (activeSlide - 1 + config.media.gallery.length) %
-              config.media.gallery.length
-      );
-
-      return;
+    if (video && videoSource) {
+      video.poster = config.media.introPoster;
+      videoSource.src = config.media.introVideo;
+      video.load();
     }
+  }
 
-    /* Ignore vertical page scrolling */
-    if (Math.abs(distanceY) > 20) return;
-
-    /* Tap anywhere on image = next */
-    showSlide(
-      (activeSlide + 1) % config.media.gallery.length
-    );
-  });
-
-  galleryTimer = window.setInterval(() => {
-    showSlide(
-      (activeSlide + 1) % config.media.gallery.length
-    );
-  }, 5200);
-}
-
-function showSlide(index) {
-  activeSlide = index;
-
-  selectAll(".gallery-slide").forEach((slide, slideIndex) => {
-    slide.classList.toggle(
-      "is-active",
-      slideIndex === index
-    );
-  });
-
-  selectAll("#galleryDots button").forEach((dot, dotIndex) => {
-    dot.classList.toggle(
-      "is-active",
-      dotIndex === index
-    );
-
-    dot.toggleAttribute(
-      "aria-current",
-      dotIndex === index
-    );
-  });
-} 
   function updateMusicControl() {
-  const audio = select("#backgroundMusic");
-  const button = select("#musicToggle");
-  const label = select("#musicLabel");
-  const playing = !audio.paused;
+    const audio = select("#backgroundMusic");
+    const button = select("#musicToggle");
+    const label = select("#musicLabel");
+    const playing = !audio.paused;
 
-  button.classList.toggle("is-playing", playing);
-  button.setAttribute(
-    "aria-label",
-    playing ? "Pause background music" : "Play background music",
-  );
-  label.textContent = playing ? "Music" : "Music";
-}
+    button.classList.toggle("is-playing", playing);
+    button.setAttribute(
+      "aria-label",
+      playing ? "Pause background music" : "Play background music",
+    );
+    label.textContent = playing ? "Music" : "Music";
+  }
 
   function initializeOpening() {
     const hero = select("#hero");
@@ -324,16 +120,19 @@ function showSlide(index) {
       hero.removeAttribute("aria-label");
       hero.tabIndex = -1;
 
-      video.play().catch(() => undefined);
-
       const audio = select("#backgroundMusic");
       audio.play()
         .then(updateMusicControl)
         .catch(updateMusicControl);
 
-      video.addEventListener("ended", revealContent, { once: true });
-      video.addEventListener("error", revealContent, { once: true });
-      setTimeout(revealContent, 8300);
+      if (video) {
+        video.play().catch(() => undefined);
+        video.addEventListener("ended", revealContent, { once: true });
+        video.addEventListener("error", revealContent, { once: true });
+        window.setTimeout(revealContent, 8300);
+      } else {
+        window.setTimeout(revealContent, 700);
+      }
     }
 
     hero.addEventListener("click", openInvitation);
@@ -345,33 +144,35 @@ function showSlide(index) {
     select(".scroll-cue")?.addEventListener("click", (event) => {
       event.stopPropagation();
     });
+
+    if (window.location.search.includes("preview=open")) openInvitation();
   }
 
   function initializeMusic() {
-  const audio = select("#backgroundMusic");
-  const button = select("#musicToggle");
+    const audio = select("#backgroundMusic");
+    const button = select("#musicToggle");
 
-  button.addEventListener("click", async (event) => {
-    event.stopPropagation();
+    button.addEventListener("click", async (event) => {
+      event.stopPropagation();
 
-    if (audio.paused) {
-      try {
-        await audio.play();
-      } catch {
-        // Playback can fail if the music file is missing.
+      if (audio.paused) {
+        try {
+          await audio.play();
+        } catch {
+          // Playback can fail if the music file is missing.
+        }
+      } else {
+        audio.pause();
       }
-    } else {
-      audio.pause();
-    }
+
+      updateMusicControl();
+    });
+
+    audio.addEventListener("play", updateMusicControl);
+    audio.addEventListener("pause", updateMusicControl);
 
     updateMusicControl();
-  });
-
-  audio.addEventListener("play", updateMusicControl);
-  audio.addEventListener("pause", updateMusicControl);
-
-  updateMusicControl();
-}
+  }
 
   function initializeRevealAnimations() {
     const revealElements = selectAll(".reveal");
@@ -401,185 +202,116 @@ function showSlide(index) {
     const card = select("#scratchCard");
     const heading = select("#scratchHeading");
     const note = select("#scratchNote");
+
+    if (!canvas || !card) return;
+
     let drawing = false;
     let revealed = false;
     let lastCheck = 0;
 
     function prepareCanvas() {
-  if (revealed || !canvas.isConnected) return;
+      if (revealed || !canvas.isConnected) return;
 
-  const rect = canvas.getBoundingClientRect();
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  const context = canvas.getContext("2d", {
-    willReadFrequently: true,
-  });
+      const rect = canvas.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const context = canvas.getContext("2d", { willReadFrequently: true });
 
-  canvas.width = Math.round(rect.width * ratio);
-  canvas.height = Math.round(rect.height * ratio);
+      canvas.width = Math.round(rect.width * ratio);
+      canvas.height = Math.round(rect.height * ratio);
 
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-  const width = rect.width;
-  const height = rect.height;
+      const width = rect.width;
+      const height = rect.height;
 
-  /* =========================
-     BURGUNDY BASE
-     ========================= */
+      /* Warm ivory base */
+      const gradient = context.createLinearGradient(0, 0, width, height);
+      const styles = getComputedStyle(document.documentElement);
+      const beige = styles.getPropertyValue("--beige").trim() || "#F3EBDD";
+      const goldSoft = styles.getPropertyValue("--gold-soft").trim() || "#E7D8BC";
+      const gold = styles.getPropertyValue("--gold").trim() || "#B4883F";
 
-  const gradient = context.createLinearGradient(
-    0,
-    0,
-    width,
-    height,
-  );
+      gradient.addColorStop(0, beige);
+      gradient.addColorStop(0.45, goldSoft);
+      gradient.addColorStop(0.72, "#DCC49A");
+      gradient.addColorStop(1, beige);
 
-  gradient.addColorStop(0, config.theme.plum);
-  gradient.addColorStop(0.45, config.theme.lavender);
-  gradient.addColorStop(0.72, config.theme.mauve);
-  gradient.addColorStop(1, config.theme.plum);
+      context.globalCompositeOperation = "source-over";
+      context.globalAlpha = 1;
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, width, height);
 
-  context.globalCompositeOperation = "source-over";
-  context.globalAlpha = 1;
+      /* Soft shimmer */
+      const shimmer = context.createLinearGradient(0, 0, width, height);
+      shimmer.addColorStop(0, "rgba(255,255,255,0)");
+      shimmer.addColorStop(0.35, "rgba(255,255,255,0.16)");
+      shimmer.addColorStop(0.5, "rgba(255,255,255,0.3)");
+      shimmer.addColorStop(0.65, "rgba(255,255,255,0.14)");
+      shimmer.addColorStop(1, "rgba(255,255,255,0)");
 
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, width, height);
+      context.fillStyle = shimmer;
+      context.fillRect(0, 0, width, height);
 
+      /* Fine gold glitter */
+      const glitterCount = Math.min(1100, Math.round((width * height) / 120));
 
-  /* =========================
-     SOFT METALLIC SHIMMER
-     ========================= */
+      for (let i = 0; i < glitterCount; i += 1) {
+        const x = Math.random() * width;
+        const y = Math.random() * height;
+        const size = 0.25 + Math.random() * 1.15;
+        const brightness = 0.15 + Math.random() * 0.5;
 
-  const shimmer = context.createLinearGradient(
-    0,
-    0,
-    width,
-    height,
-  );
+        context.globalAlpha = brightness;
+        context.fillStyle = Math.random() > 0.18 ? gold : "#FFFFFF";
 
-  shimmer.addColorStop(0, "rgba(255,255,255,0)");
-  shimmer.addColorStop(0.35, "rgba(255,235,190,0.07)");
-  shimmer.addColorStop(0.5, "rgba(255,255,255,0.13)");
-  shimmer.addColorStop(0.65, "rgba(255,220,160,0.06)");
-  shimmer.addColorStop(1, "rgba(255,255,255,0)");
+        context.beginPath();
+        context.arc(x, y, size, 0, Math.PI * 2);
+        context.fill();
+      }
 
-  context.fillStyle = shimmer;
-  context.fillRect(0, 0, width, height);
+      /* Bright sparkles */
+      const sparkleCount = Math.max(20, Math.round(width / 12));
 
+      for (let i = 0; i < sparkleCount; i += 1) {
+        const x = Math.random() * width;
+        const y = Math.random() * height;
+        const size = 1 + Math.random() * 2.1;
 
-  /* =========================
-     FINE GOLD GLITTER
-     ========================= */
+        context.globalAlpha = 0.3 + Math.random() * 0.45;
+        context.strokeStyle = Math.random() > 0.25 ? gold : "#FFFFFF";
+        context.lineWidth = 0.55;
 
-  const glitterCount = Math.min(
-    1100,
-    Math.round((width * height) / 120),
-  );
+        context.beginPath();
+        context.moveTo(x - size, y);
+        context.lineTo(x + size, y);
+        context.moveTo(x, y - size);
+        context.lineTo(x, y + size);
+        context.stroke();
+      }
 
-  for (let i = 0; i < glitterCount; i += 1) {
-    const x = Math.random() * width;
-    const y = Math.random() * height;
+      /* Fine paper texture */
+      for (let i = 0; i < 350; i += 1) {
+        const x = Math.random() * width;
+        const y = Math.random() * height;
 
-    const size = 0.25 + Math.random() * 1.15;
-    const brightness = 0.15 + Math.random() * 0.55;
+        context.globalAlpha = 0.06 + Math.random() * 0.1;
+        context.fillStyle = "#FFFFFF";
+        context.fillRect(
+          x,
+          y,
+          Math.random() * 0.7 + 0.15,
+          Math.random() * 0.7 + 0.15,
+        );
+      }
 
-    context.globalAlpha = brightness;
+      context.globalAlpha = 1;
 
-    /*
-      Mostly champagne,
-      with occasional ivory sparkles.
-    */
-    context.fillStyle =
-      Math.random() > 0.18
-        ? config.theme.champagne
-        : config.theme.ivory;
-
-    context.beginPath();
-    context.arc(
-      x,
-      y,
-      size,
-      0,
-      Math.PI * 2,
-    );
-    context.fill();
-  }
-
-
-  /* =========================
-     SMALL BRIGHT SPARKLES
-     ========================= */
-
-  const sparkleCount = Math.max(
-    20,
-    Math.round(width / 12),
-  );
-
-  for (let i = 0; i < sparkleCount; i += 1) {
-    const x = Math.random() * width;
-    const y = Math.random() * height;
-
-    const size = 1 + Math.random() * 2.1;
-
-    context.globalAlpha =
-      0.3 + Math.random() * 0.5;
-
-    context.strokeStyle =
-      Math.random() > 0.25
-        ? config.theme.champagne
-        : config.theme.ivory;
-
-    context.lineWidth = 0.55;
-
-    context.beginPath();
-
-    /* horizontal glint */
-    context.moveTo(x - size, y);
-    context.lineTo(x + size, y);
-
-    /* vertical glint */
-    context.moveTo(x, y - size);
-    context.lineTo(x, y + size);
-
-    context.stroke();
-  }
-
-
-  /* =========================
-     VERY FINE TEXTURE
-     ========================= */
-
-  for (let i = 0; i < 350; i += 1) {
-    const x = Math.random() * width;
-    const y = Math.random() * height;
-
-    context.globalAlpha =
-      0.06 + Math.random() * 0.1;
-
-    context.fillStyle = config.theme.ivory;
-
-    context.fillRect(
-      x,
-      y,
-      Math.random() * 0.7 + 0.15,
-      Math.random() * 0.7 + 0.15,
-    );
-  }
-
-
-  /* reset */
-  context.globalAlpha = 1;
-
-
-  /* =========================
-     SCRATCHING MODE
-     ========================= */
-
-  context.globalCompositeOperation = "destination-out";
-
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  context.lineWidth = 42;
-}
+      /* Scratching mode */
+      context.globalCompositeOperation = "destination-out";
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      context.lineWidth = 42;
+    }
 
     function pointerPosition(event) {
       const rect = canvas.getBoundingClientRect();
@@ -637,12 +369,9 @@ function showSlide(index) {
       revealed = true;
       drawing = false;
 
-      // Keep both classes: is-revealed handles celebration styling, while
-      // is-visible prevents the scroll-reveal animation from hiding the card.
       card.classList.add("is-revealed", "is-visible");
-      heading.textContent = "Our forever begins";
-      note.textContent =
-        "Save the date — we would be honoured to have you with us.";
+      if (heading) heading.textContent = "The date is set";
+      if (note) note.textContent = "We would be delighted to celebrate with you.";
       canvas.remove();
       createPetalShower();
     }
@@ -663,272 +392,184 @@ function showSlide(index) {
     window.addEventListener("resize", prepareCanvas);
   }
 
-function createPetalShower() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
-
-  document.querySelector(".petal-shower")?.remove();
-
-  const shower = createElement("div", "petal-shower");
-  shower.setAttribute("aria-hidden", "true");
-
-  const rootStyles = getComputedStyle(document.documentElement);
-
-  const mauve =
-    rootStyles.getPropertyValue("--mauve").trim() || "#A51520";
-
-  const lavender =
-    rootStyles.getPropertyValue("--lavender").trim() || "#6F0B17";
-
-  const champagne =
-    rootStyles.getPropertyValue("--champagne").trim() || "#C9A35F";
-
-  const colors = [
-    mauve,
-    lavender,
-    mauve,
-    lavender,
-    mauve,
-    champagne,
-  ];
-
-  const shapes = [
-    "80% 20% 70% 30% / 65% 35% 65% 35%",
-    "70% 30% 85% 15% / 55% 45% 70% 30%",
-    "90% 10% 60% 40% / 70% 30% 80% 20%",
-    "60% 40% 75% 25% / 80% 20% 60% 40%",
-  ];
-
-  const random = (min, max) =>
-    Math.random() * (max - min) + min;
-
-  const randomItem = (items) =>
-    items[Math.floor(Math.random() * items.length)];
-
-  const viewportWidth = window.innerWidth;
-  const viewportHeight = window.innerHeight;
-
-  const petalCount = Math.min(
-    60,
-    Math.max(38, Math.round(viewportWidth / 9)),
-  );
-
-  const petals = [];
-
-  for (let index = 0; index < petalCount; index += 1) {
-    const element = createElement("i");
-
-    const size = random(7, 14);
-
-    const x = random(-25, viewportWidth + 25);
-    const y = random(-100, -25);
-
-    const rotation = random(0, 360);
-    const rotationX = random(0, 360);
-    const rotationY = random(0, 360);
-
-    const scale = random(0.65, 1.2);
-
-    element.style.width = `${size}px`;
-    element.style.height = `${size * random(1.2, 1.7)}px`;
-
-    element.style.background = randomItem(colors);
-    element.style.borderRadius = randomItem(shapes);
-
-    /*
-      Important:
-      Put the petal in its real starting position BEFORE
-      it gets inserted into the document.
-    */
-    element.style.opacity = "0";
-
-    element.style.transform = `
-      translate3d(${x}px, ${y}px, 0)
-      rotate(${rotation}deg)
-      rotateX(${rotationX}deg)
-      rotateY(${rotationY}deg)
-      scale(${scale})
-    `;
-
-    shower.append(element);
-
-    petals.push({
-      element,
-
-      x,
-      y,
-
-      vx: random(-30, 30),
-      vy: random(65, 120),
-
-      gravity: random(12, 26),
-
-      wind: random(-8, 8),
-
-      sway: random(15, 55),
-      swaySpeed: random(1.4, 3.5),
-      swayPhase: random(0, Math.PI * 2),
-
-      rotation,
-      rotationX,
-      rotationY,
-
-      spin: random(-220, 220),
-      spinX: random(-190, 190),
-      spinY: random(-260, 260),
-
-      scale,
-      baseOpacity: random(0.55, 0.9),
-
-      delay: random(0, 700),
-
-      lifetime: random(5800, 8600),
-    });
-  }
-
-  /*
-    Append only after every petal already has
-    its initial position and opacity.
-  */
-  document.body.append(shower);
-
-  let startTime = null;
-  let previousTime = null;
-
-  function animate(currentTime) {
-    if (startTime === null) {
-      startTime = currentTime;
-      previousTime = currentTime;
+  function createPetalShower() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
     }
 
-    const elapsed = currentTime - startTime;
+    document.querySelector(".petal-shower")?.remove();
 
-    const delta = Math.min(
-      (currentTime - previousTime) / 1000,
-      0.032,
-    );
+    const shower = createElement("div", "petal-shower");
+    shower.setAttribute("aria-hidden", "true");
 
-    previousTime = currentTime;
+    const rootStyles = getComputedStyle(document.documentElement);
 
-    petals.forEach((petal) => {
-      /*
-        Keep delayed petals completely invisible.
-      */
-      if (elapsed < petal.delay) {
-        petal.element.style.opacity = "0";
-        return;
-      }
+    const gold = rootStyles.getPropertyValue("--gold").trim() || "#B4883F";
+    const blush = rootStyles.getPropertyValue("--blush").trim() || "#CFA3A0";
+    const beige = rootStyles.getPropertyValue("--beige").trim() || "#F3EBDD";
 
-      const age = elapsed - petal.delay;
+    const colors = [gold, blush, beige, gold, blush, gold];
 
-      if (age >= petal.lifetime) {
-        petal.element.style.display = "none";
-        return;
-      }
+    const shapes = [
+      "80% 20% 70% 30% / 65% 35% 65% 35%",
+      "70% 30% 85% 15% / 55% 45% 70% 30%",
+      "90% 10% 60% 40% / 70% 30% 80% 20%",
+      "60% 40% 75% 25% / 80% 20% 60% 40%",
+    ];
 
-      const time = age / 1000;
+    const random = (min, max) => Math.random() * (max - min) + min;
+    const randomItem = (items) => items[Math.floor(Math.random() * items.length)];
 
-      petal.vy += petal.gravity * delta;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
 
-      petal.vx +=
-        Math.sin(
-          time * 0.75 + petal.swayPhase,
-        ) *
-        petal.wind *
-        delta;
+    const petalCount = Math.min(60, Math.max(38, Math.round(viewportWidth / 9)));
+    const petals = [];
 
-      petal.x += petal.vx * delta;
-      petal.y += petal.vy * delta;
+    for (let index = 0; index < petalCount; index += 1) {
+      const element = createElement("i");
+      const size = random(7, 14);
 
-      petal.rotation += petal.spin * delta;
-      petal.rotationX += petal.spinX * delta;
-      petal.rotationY += petal.spinY * delta;
+      const x = random(-25, viewportWidth + 25);
+      const y = random(-100, -25);
 
-      const sway =
-        Math.sin(
-          time * petal.swaySpeed + petal.swayPhase,
-        ) * petal.sway;
+      const rotation = random(0, 360);
+      const rotationX = random(0, 360);
+      const rotationY = random(0, 360);
+      const scale = random(0.65, 1.2);
 
-      const flutterY =
-        Math.sin(
-          time * petal.swaySpeed * 2.2 +
-          petal.swayPhase,
-        ) * 5;
-
-      const flip =
-        0.35 +
-        Math.abs(
-          Math.cos(
-            time * petal.swaySpeed * 1.8 +
-            petal.swayPhase,
-          ),
-        ) *
-          0.65;
-
-      /*
-        Soft fade-in.
-        Prevents petals popping into existence.
-      */
-      const fadeInDuration = 250;
-
-      let opacity =
-        petal.baseOpacity *
-        Math.min(1, age / fadeInDuration);
-
-      const fadeStart = viewportHeight * 0.82;
-
-      if (petal.y > fadeStart) {
-        const bottomFade =
-          1 -
-          (petal.y - fadeStart) /
-            (viewportHeight + 100 - fadeStart);
-
-        opacity *= Math.max(0, bottomFade);
-      }
-
-      if (age > petal.lifetime * 0.82) {
-        const lifeFade =
-          1 -
-          (age - petal.lifetime * 0.82) /
-            (petal.lifetime * 0.18);
-
-        opacity *= Math.max(0, lifeFade);
-      }
-
-      petal.element.style.opacity =
-        Math.max(0, opacity);
-
-      petal.element.style.transform = `
-        translate3d(
-          ${petal.x + sway}px,
-          ${petal.y + flutterY}px,
-          0
-        )
-        rotate(${petal.rotation}deg)
-        rotateX(${petal.rotationX}deg)
-        rotateY(${petal.rotationY}deg)
-        scale(${petal.scale})
-        scaleX(${flip})
+      element.style.width = `${size}px`;
+      element.style.height = `${size * random(1.2, 1.7)}px`;
+      element.style.background = randomItem(colors);
+      element.style.borderRadius = randomItem(shapes);
+      element.style.opacity = "0";
+      element.style.transform = `
+        translate3d(${x}px, ${y}px, 0)
+        rotate(${rotation}deg)
+        rotateX(${rotationX}deg)
+        rotateY(${rotationY}deg)
+        scale(${scale})
       `;
 
-      if (petal.y > viewportHeight + 120) {
-        petal.element.style.display = "none";
-      }
-    });
+      shower.append(element);
 
-    if (elapsed < 10000) {
-      requestAnimationFrame(animate);
-    } else {
-      shower.remove();
+      petals.push({
+        element,
+        x,
+        y,
+        vx: random(-30, 30),
+        vy: random(65, 120),
+        gravity: random(12, 26),
+        wind: random(-8, 8),
+        sway: random(15, 55),
+        swaySpeed: random(1.4, 3.5),
+        swayPhase: random(0, Math.PI * 2),
+        rotation,
+        rotationX,
+        rotationY,
+        spin: random(-220, 220),
+        spinX: random(-190, 190),
+        spinY: random(-260, 260),
+        scale,
+        baseOpacity: random(0.55, 0.9),
+        delay: random(0, 700),
+        lifetime: random(5800, 8600),
+      });
     }
+
+    document.body.append(shower);
+
+    let startTime = null;
+    let previousTime = null;
+
+    function animate(currentTime) {
+      if (startTime === null) {
+        startTime = currentTime;
+        previousTime = currentTime;
+      }
+
+      const elapsed = currentTime - startTime;
+      const delta = Math.min((currentTime - previousTime) / 1000, 0.032);
+
+      previousTime = currentTime;
+
+      petals.forEach((petal) => {
+        if (elapsed < petal.delay) {
+          petal.element.style.opacity = "0";
+          return;
+        }
+
+        const age = elapsed - petal.delay;
+
+        if (age >= petal.lifetime) {
+          petal.element.style.display = "none";
+          return;
+        }
+
+        const time = age / 1000;
+
+        petal.vy += petal.gravity * delta;
+        petal.vx += Math.sin(time * 0.75 + petal.swayPhase) * petal.wind * delta;
+
+        petal.x += petal.vx * delta;
+        petal.y += petal.vy * delta;
+
+        petal.rotation += petal.spin * delta;
+        petal.rotationX += petal.spinX * delta;
+        petal.rotationY += petal.spinY * delta;
+
+        const sway = Math.sin(time * petal.swaySpeed + petal.swayPhase) * petal.sway;
+        const flutterY =
+          Math.sin(time * petal.swaySpeed * 2.2 + petal.swayPhase) * 5;
+
+        const flip =
+          0.35 +
+          Math.abs(Math.cos(time * petal.swaySpeed * 1.8 + petal.swayPhase)) * 0.65;
+
+        const fadeInDuration = 250;
+        let opacity = petal.baseOpacity * Math.min(1, age / fadeInDuration);
+
+        const fadeStart = viewportHeight * 0.82;
+
+        if (petal.y > fadeStart) {
+          const bottomFade =
+            1 - (petal.y - fadeStart) / (viewportHeight + 100 - fadeStart);
+          opacity *= Math.max(0, bottomFade);
+        }
+
+        if (age > petal.lifetime * 0.82) {
+          const lifeFade =
+            1 - (age - petal.lifetime * 0.82) / (petal.lifetime * 0.18);
+          opacity *= Math.max(0, lifeFade);
+        }
+
+        petal.element.style.opacity = Math.max(0, opacity);
+        petal.element.style.transform = `
+          translate3d(${petal.x + sway}px, ${petal.y + flutterY}px, 0)
+          rotate(${petal.rotation}deg)
+          rotateX(${petal.rotationX}deg)
+          rotateY(${petal.rotationY}deg)
+          scale(${petal.scale})
+          scaleX(${flip})
+        `;
+
+        if (petal.y > viewportHeight + 120) {
+          petal.element.style.display = "none";
+        }
+      });
+
+      if (elapsed < 10000) {
+        requestAnimationFrame(animate);
+      } else {
+        shower.remove();
+      }
+    }
+
+    requestAnimationFrame(animate);
   }
 
-  requestAnimationFrame(animate);
-}
-
   function initializeCountdown() {
-    const targetDate = new Date(config.wedding.isoDate).getTime();
+    const targetDate = new Date(config.engagement.isoDate).getTime();
 
     function updateCountdown() {
       const difference = Math.max(0, targetDate - Date.now());
@@ -940,53 +581,13 @@ function createPetalShower() {
       };
 
       Object.entries(values).forEach(([id, value]) => {
-        select(`#${id}`).textContent = String(value).padStart(2, "0");
+        const element = select(`#${id}`);
+        if (element) element.textContent = String(value).padStart(2, "0");
       });
     }
 
     updateCountdown();
     window.setInterval(updateCountdown, 1000);
-  }
-
-  function prepareRsvpFields() {
-    select("#rsvpName").placeholder = config.rsvp.fields.name;
-    select("#rsvpEmail").placeholder = config.rsvp.fields.email;
-    select("#rsvpNote").placeholder = config.rsvp.fields.note;
-
-    const attendance = select("#rsvpAttendance");
-    const prompt = createElement("option", "", "Select your response");
-
-    prompt.value = "";
-    prompt.disabled = true;
-    prompt.selected = true;
-    attendance.append(prompt);
-
-    config.rsvp.fields.attendance.forEach((option) => {
-      attendance.append(createElement("option", "", option));
-    });
-
-    const guests = select("#rsvpGuests");
-
-    config.rsvp.fields.guests.forEach((option) => {
-      guests.append(createElement("option", "", option));
-    });
-  }
-
-  function initializeRsvp() {
-    const form = select("#rsvpForm");
-    const success = select("#rsvpSuccess");
-
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      form.hidden = true;
-      success.hidden = false;
-      success.classList.add("is-visible");
-    });
-
-    select("#editRsvp").addEventListener("click", () => {
-      success.hidden = true;
-      form.hidden = false;
-    });
   }
 
   function initialize() {
