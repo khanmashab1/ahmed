@@ -115,20 +115,70 @@
         </div>
       </section>
 
-      <!-- Welcome / friends message -->
-      <section id="welcome" class="welcome-section section-pad">
-        <div class="section-shell welcome-shell reveal">
-          <span class="eyebrow">Dear Friends</span>
-          <h2 data-bind="copy.welcomeTitle"></h2>
-          <p class="welcome-body" data-bind="copy.welcomeBody"></p>
-          <div id="welcomeSignature" class="signature"></div>
-        </div>
-      </section>
+      <!-- Welcome / friends message and Qur'anic verse -->
+      <section id="welcome" class="invitation-verse-section">
+        <div class="mughal-panel invitation-panel reveal">
+          <svg class="panel-frame" viewBox="0 0 360 280" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="panelGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#DFC183" />
+                <stop offset="50%" stop-color="#A2732C" />
+                <stop offset="100%" stop-color="#C89D54" />
+              </linearGradient>
+            </defs>
+            <path
+              vector-effect="non-scaling-stroke"
+              d="M 180 12 C 164 26, 142 28, 126 34 C 114 39, 104 46, 96 52 L 20 52 L 20 268 L 340 268 L 340 52 L 264 52 C 256 46, 246 39, 234 34 C 218 28, 196 26, 180 12 Z"
+              fill="#FFFFFF"
+              stroke="url(#panelGoldGrad)"
+              stroke-width="1.8"
+            />
+            <path
+              vector-effect="non-scaling-stroke"
+              d="M 180 18 C 166 31, 145 33, 130 39 C 119 44, 110 50, 102 56 L 26 56 L 26 262 L 334 262 L 334 56 L 258 56 C 250 50, 241 44, 230 39 C 215 33, 194 31, 180 18 Z"
+              fill="none"
+              stroke="url(#panelGoldGrad)"
+              stroke-width="0.8"
+              opacity="0.7"
+            />
+          </svg>
 
-      <!-- Qur'anic verse -->
-      <section class="ayat-section section-pad">
-        <div class="section-shell">
-          <div class="ayat-card reveal">
+          <div class="panel-content">
+            <span class="eyebrow">Dear Friends</span>
+            <h2 data-bind="copy.welcomeTitle"></h2>
+            <span class="ornament" aria-hidden="true"><i></i></span>
+            <p class="panel-body" data-bind="copy.welcomeBody"></p>
+            <div id="welcomeSignature" class="signature"></div>
+          </div>
+        </div>
+
+        <div class="panel-connector" aria-hidden="true">
+          <svg width="48" height="18" viewBox="0 0 48 18" fill="none">
+            <path d="M24 1 C21 5, 17 9, 11 9 C5 9, 1 7, 1 4 C1 1, 6 1, 11 1 M24 1 C27 5, 31 9, 37 9 C43 9, 47 7, 47 4 C47 1, 42 1, 37 1" stroke="#A2732C" stroke-width="1.2" />
+            <circle cx="24" cy="9" r="2.5" fill="#A2732C" />
+          </svg>
+        </div>
+
+        <div class="mughal-panel verse-panel reveal">
+          <svg class="panel-frame" viewBox="0 0 360 360" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              vector-effect="non-scaling-stroke"
+              d="M 180 12 C 164 26, 142 28, 126 34 C 114 39, 104 46, 96 52 L 20 52 L 20 348 L 340 348 L 340 52 L 264 52 C 256 46, 246 39, 234 34 C 218 28, 196 26, 180 12 Z"
+              fill="#FFFFFF"
+              stroke="url(#panelGoldGrad)"
+              stroke-width="1.8"
+            />
+            <path
+              vector-effect="non-scaling-stroke"
+              d="M 180 18 C 166 31, 145 33, 130 39 C 119 44, 110 50, 102 56 L 26 56 L 26 342 L 334 342 L 334 56 L 258 56 C 250 50, 241 44, 230 39 C 215 33, 194 31, 180 18 Z"
+              fill="none"
+              stroke="url(#panelGoldGrad)"
+              stroke-width="0.8"
+              opacity="0.7"
+            />
+          </svg>
+
+          <div class="panel-content">
             <span class="eyebrow">From the Holy Qur’an</span>
             <p class="ayat-arabic" lang="ar" dir="rtl" data-bind="ayat.arabic"></p>
             <span class="ornament" aria-hidden="true"><i></i></span>
