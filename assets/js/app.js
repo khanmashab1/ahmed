@@ -98,20 +98,80 @@
   function initializeOpening() {
     const hero = select("#hero");
     const video = select("#introVideo");
+    const videoSource = select("#introVideoSource");
+    const audio = select("#backgroundMusic");
+    const tapHint = select("#tapHint");
+
+    let ready = false;
     let opened = false;
     let revealed = false;
 
     window.scrollTo(0, 0);
+
+    const videoFile = videoSource?.getAttribute("src") || video?.getAttribute("src") || "";
+    const audioFile = audio?.getAttribute("src") || "";
+    let readyTimer;
+
+    function markReady() {
+      if (ready) return;
+      ready = true;
+      window.clearTimeout(readyTimer);
+      hero.classList.remove("is-loading");
+      hero.setAttribute("aria-label", "Tap to open the engagement invitation");
+      if (tapHint) tapHint.textContent = "Tap to open";
+    }
+
+    /*
+     * Download the full video and music before unlocking the tap button.
+     * This keeps playback smooth on slow connections.
+     */
+    async function prefetch(url) {
+      if (!url) return null;
+
+      try {
+        const response = await fetch(url, { cache: "force-cache" });
+        if (!response.ok) return null;
+        const blob = await response.blob();
+        return URL.createObjectURL(blob);
+      } catch {
+        return null;
+      }
+    }
+
+    const windowLoaded = new Promise((resolve) => {
+      if (document.readyState === "complete") resolve();
+      else window.addEventListener("load", resolve, { once: true });
+    });
+
+    const mediaReady = Promise.all([
+      prefetch(videoFile).then((blobUrl) => {
+        if (!blobUrl || !video) return;
+        if (videoSource) videoSource.src = blobUrl;
+        else video.src = blobUrl;
+        video.load();
+      }),
+      prefetch(audioFile).then((blobUrl) => {
+        if (blobUrl && audio) audio.src = blobUrl;
+      }),
+    ]);
+
+    Promise.all([mediaReady, windowLoaded])
+      .catch(() => undefined)
+      .finally(markReady);
+
+    /* Never lock guests out forever if the connection is broken */
+    readyTimer = window.setTimeout(markReady, 45000);
 
     function revealContent() {
       if (revealed) return;
       revealed = true;
       hero.classList.add("content-revealed");
       document.body.classList.remove("intro-locked");
+      hero.classList.remove("is-loading");
     }
 
     function openInvitation() {
-      if (opened) return;
+      if (!ready || opened) return;
       opened = true;
 
       hero.classList.remove("is-closed");
@@ -120,8 +180,7 @@
       hero.removeAttribute("aria-label");
       hero.tabIndex = -1;
 
-      const audio = select("#backgroundMusic");
-      audio.play()
+      audio?.play()
         .then(updateMusicControl)
         .catch(updateMusicControl);
 
@@ -144,8 +203,6 @@
     select(".scroll-cue")?.addEventListener("click", (event) => {
       event.stopPropagation();
     });
-
-    if (window.location.search.includes("preview=open")) openInvitation();
   }
 
   function initializeMusic() {

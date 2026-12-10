@@ -1,97 +1,75 @@
-# Nikah Invitation Website Template
+# Ahmed Ali Khan — Engagement Invitation
 
-A complete, self-contained wedding / Nikah digital invitation template scraped and preserved from [aiza-hamza-nikah.vercel.app](https://aiza-hamza-nikah.vercel.app/).
+A complete, self-contained digital engagement invitation with a white-and-gold theme, a video door intro, and a friends-focused layout.
 
 ## Features
 
-- **Interactive Opening Screen**: Click / tap / press space to unfold the invitation with opening animations.
-- **Background Music**: Autoplay with interactive audio controls (play/pause toggle).
-- **Hero Video & Poster**: Looping high-quality background video banner.
-- **Scratch-to-Reveal Date Card**: Interactive canvas where guests scratch to reveal the wedding date, triggering celebratory petal showers.
-- **Interactive Story Gallery**: Smooth carousel with touch swipe support and dot navigation.
-- **Live Countdown Timer**: Counts days, hours, minutes, and seconds until the Nikah ceremony.
-- **Event Program Timeline**: Schedule of ceremony and dinner events.
-- **Venue & Google Maps Integration**: Direct links to ceremony and venue locations.
-- **Dress Code & Color Swatches**: Interactive festive dress palette preview.
-- **Pre-Wedding Festivities**: Detailed cards for Mehendi, Qawwali, Walima, etc.
-- **Fully Local & Offline Ready**: All media, music, videos, graphics, and web fonts (`assets/fonts/`) are bundled locally.
-
----
+- **Preloaded Opening**: The full video and music download before the "Tap to open" button unlocks, so playback stays smooth on slow connections (with a safety fallback).
+- **Video Hero**: A tap-to-open door video leads into the invitation, with a poster image shown instantly while loading.
+- **Qur'anic Verse**: Surah Ar-Rum 30:21, with Arabic, translation, and reference.
+- **Scratch-to-Reveal Date**: An interactive canvas that reveals the engagement date with a petal celebration.
+- **Live Countdown**: Days, hours, minutes, and seconds until the engagement, kept on one row on every screen size.
+- **Venue & Maps**: Sangam Marquee details with a direct Google Maps button and an RSVP call link.
+- **Background Music**: Starts when the invitation opens, with an on-screen play/pause toggle.
+- **Fully Local**: All media, music, and web fonts are bundled in the repository; no external requests are required.
 
 ## File Structure
 
 ```text
 .
-├── index.html                  # Main invitation webpage
+├── index.html                  # The invitation page
 ├── favicon.svg                 # Site icon
-├── og-image.jpg                # Social sharing Open Graph image
+├── og-image.jpg                # Social sharing image
 ├── assets/
 │   ├── css/
-│   │   ├── styles.css          # Main stylesheet & animations
-│   │   └── fonts.css           # Local Google Fonts definitions
-│   ├── fonts/                  # Self-hosted WOFF2 font files
-│   ├── images/
-│   │   ├── floral-divider.webp # Floral section divider graphics
-│   │   └── scratch-frame.webp  # Scratch card decorative frame
+│   │   ├── engagement.css      # Theme, layout, and animations
+│   │   └── fonts.css           # Self-hosted font definitions
+│   ├── fonts/                  # WOFF2 font files
 │   └── js/
-│       ├── config.js           # Client content configuration (names, dates, colors)
-│       └── app.js              # Interactive features, audio, canvas scratch, gallery
+│       ├── config.js           # All content, dates, links, and colors
+│       └── app.js              # Opening gate, scratch card, countdown, effects
 └── media/
-    ├── intro-placeholder.mp4   # Hero background video
-    ├── intro-placeholder.webp  # Hero poster placeholder
-    ├── music-placeholder.mp3   # Background audio track
-    └── gallery/
-        ├── 01.webp             # Gallery image 1
-        ├── 02.webp             # Gallery image 2
-        └── 03.webp             # Gallery image 3
+    ├── intro-placeholder.mp4   # Door intro video
+    ├── intro-placeholder.webp  # Intro poster image
+    └── music-placeholder.mp3   # Background music
 ```
 
----
+## Customize
 
-## How to Customize
-
-All client-specific texts, dates, images, and colors can be modified directly in **`assets/js/config.js`**:
+Everything guest-facing lives in **`assets/js/config.js`**:
 
 ```javascript
 window.INVITATION_CONFIG = {
-  couple: {
-    bride: { name: "Your Bride Name", parents: "..." },
-    groom: { name: "Your Groom Name", parents: "..." }
+  site: { title: "...", description: "..." },
+  groom: { name: "Ahmed Ali Khan" },
+  copy: {
+    welcomeLine: "TOGETHER WITH THEIR FAMILIES\n...",
+    welcomeTitle: "A Blessed Engagement Celebration",
+    // ...
   },
-  wedding: {
-    isoDate: "2026-10-18T19:00:00+05:30",
-    date: "October 18, 2026",
-    day: "Sunday",
-    time: "07:00 PM"
+  ayat: { arabic: "...", translation: "...", reference: "Surah Ar-Rum · 30:21" },
+  engagement: {
+    isoDate: "2026-12-12T19:00:00+05:00", // drives the countdown
+    date: "Saturday, December 12, 2026",
+    time: "07:00 PM",
   },
-  theme: {
-    ivory: "#F1E3CE",
-    plum: "#3A070C",
-    lavender: "#6F0B17",
-    mauve: "#A51520",
-    champagne: "#C9A35F"
-  }
-  // ... more settings in config.js
+  media: {
+    introVideo: "./media/intro-placeholder.mp4",
+    introPoster: "./media/intro-placeholder.webp",
+    music: "./media/music-placeholder.mp3",
+  },
+  venue: { name: "...", address: "...", mapUrl: "..." },
+  contact: { label: "For RSVP", phone: "...", tel: "..." },
+  theme: { background: "...", surface: "...", ink: "...", gold: "...", /* ... */ },
 };
 ```
 
----
+To swap media, replace the files in `media/` (or point `config.media` at new paths). The opening screen waits until the full video and music files are downloaded, then enables the tap button.
 
-## How to Run Locally
+## Run Locally
 
-You can run this project locally using any local web server:
-
-### Option 1: Python
 ```bash
 python -m http.server 8000
 ```
-Then open [http://localhost:8000](http://localhost:8000) in your browser.
 
-### Option 2: Node.js (npx serve)
-```bash
-npx serve .
-```
-
-### Option 3: Direct File
-Double-click `index.html` to open it directly in modern browsers (Chrome, Edge, Firefox, Safari).
-*(Note: Running via a local HTTP server is recommended for media audio/video autoplay).*
+Then open [http://localhost:8000](http://localhost:8000). A local server is recommended so the browser can preload the video and music reliably.

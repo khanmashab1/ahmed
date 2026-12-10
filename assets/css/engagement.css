@@ -302,6 +302,16 @@ main {
   animation: tap-pulse 2.6s ease-in-out infinite;
 }
 
+.hero.is-loading {
+  cursor: wait;
+}
+
+.hero.is-loading .tap-hint {
+  color: var(--muted);
+  letter-spacing: 0.34em;
+  animation: none;
+}
+
 @keyframes tap-pulse {
   0%,
   100% {
@@ -419,13 +429,15 @@ main {
 
 .groom-name {
   margin: 0;
+  max-width: 100%;
   font-family: var(--font-script);
-  font-size: clamp(3.6rem, 11.5vw, 6.8rem);
+  font-size: clamp(2.4rem, 10.5vw, 6.8rem);
   font-weight: 400;
   line-height: 0.95;
   color: #1f1815;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 .hero-occasion {
@@ -970,6 +982,21 @@ main {
     inset: 10px;
   }
 
+  .hero-content {
+    padding: 38px 20px 34px;
+  }
+
+  .countdown {
+    gap: 6px;
+  }
+
+  .countdown div {
+    padding: 16px 3px 12px;
+  }
+
+  .ayat-card {
+    padding: 42px 20px 38px;
+  }
 
   .venue-card {
     padding: 44px 20px 40px;

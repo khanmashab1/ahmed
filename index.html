@@ -49,12 +49,12 @@
       <!-- Opening / hero -->
       <section
         id="hero"
-        class="hero is-closed"
+        class="hero is-closed is-loading"
         role="button"
         tabindex="0"
-        aria-label="Tap to open the engagement invitation"
+        aria-label="Loading the engagement invitation"
       >
-        <video id="introVideo" class="hero-video" poster="./media/intro-placeholder.webp" muted playsinline preload="metadata">
+        <video id="introVideo" class="hero-video" poster="./media/intro-placeholder.webp" muted playsinline preload="none">
           <source id="introVideoSource" src="./media/intro-placeholder.mp4" type="video/mp4" />
         </video>
         <div class="hero-veil"></div>
@@ -62,7 +62,7 @@
         <div class="hero-frame" aria-hidden="true"></div>
 
         <div class="opening-mark" aria-hidden="true">
-          <span class="tap-hint">Tap to open</span>
+          <span id="tapHint" class="tap-hint">Loading…</span>
         </div>
 
         <div class="hero-content">
