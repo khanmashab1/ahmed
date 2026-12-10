@@ -80,12 +80,15 @@
 
     const video = select("#introVideo");
     const videoSource = select("#introVideoSource");
+    const poster = select("#doorPoster");
 
     if (video && videoSource) {
       video.poster = config.media.introPoster;
       videoSource.src = config.media.introVideo;
       video.load();
     }
+
+    if (poster) poster.src = config.media.introPoster;
   }
 
   function updateMusicControl() {
@@ -107,6 +110,7 @@
     const video = select("#introVideo");
     const videoSource = select("#introVideoSource");
     const audio = select("#backgroundMusic");
+    const poster = select("#doorPoster");
     const tapHint = select("#tapHint");
 
     let ready = false;
@@ -115,59 +119,95 @@
 
     window.scrollTo(0, 0);
 
-    const videoFile = videoSource?.getAttribute("src") || video?.getAttribute("src") || "";
-    const audioFile = audio?.getAttribute("src") || "";
-    let readyTimer;
+    const videoFile =
+      config.media?.introVideo ||
+      videoSource?.getAttribute("src") ||
+      video?.getAttribute("src") ||
+      "";
+
+    const controller = new AbortController();
+    let fallbackTimer;
 
     function markReady() {
       if (ready) return;
       ready = true;
-      window.clearTimeout(readyTimer);
+      window.clearTimeout(fallbackTimer);
       hero.classList.remove("is-loading");
       hero.setAttribute("aria-label", "Tap to open the engagement invitation");
       if (tapHint) tapHint.textContent = "Tap to open";
     }
 
+    function setProgress(percent) {
+      if (tapHint && !ready) tapHint.textContent = `Loading ${percent}%`;
+    }
+
+    function fadePoster() {
+      poster?.classList.add("fade-out");
+    }
+
+    /* Music streams in the background after the tap instead of blocking it. */
+    if (audio) audio.preload = "metadata";
+
     /*
-     * Download the full video and music before unlocking the tap button.
-     * This keeps playback smooth on slow connections.
+     * Never lock guests out for long on a slow connection. The budget counts
+     * from navigation start, so slow-loading page assets cannot add to it.
      */
-    async function prefetch(url) {
-      if (!url) return null;
+    const gateMsLeft = Math.max(1500, 7000 - performance.now());
+    fallbackTimer = window.setTimeout(markReady, gateMsLeft);
+
+    /*
+     * Stream only the intro video so the button can show live download
+     * progress, then play it from memory for lag-free playback.
+     */
+    async function bufferVideo() {
+      if (!video || !videoFile) {
+        markReady();
+        return;
+      }
 
       try {
-        const response = await fetch(url, { cache: "force-cache" });
-        if (!response.ok) return null;
-        const blob = await response.blob();
-        return URL.createObjectURL(blob);
+        setProgress(0);
+
+        const response = await fetch(videoFile, {
+          cache: "force-cache",
+          signal: controller.signal,
+        });
+
+        if (!response.ok || !response.body) throw new Error("Stream unsupported");
+
+        const total = Number(response.headers.get("Content-Length")) || 0;
+        const reader = response.body.getReader();
+        const chunks = [];
+        let received = 0;
+
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          chunks.push(value);
+          received += value.length;
+
+          if (total > 0) {
+            setProgress(Math.min(100, Math.round((received / total) * 100)));
+          }
+        }
+
+        if (controller.signal.aborted) return;
+
+        const blobUrl = URL.createObjectURL(new Blob(chunks, { type: "video/mp4" }));
+
+        if (videoSource) videoSource.src = blobUrl;
+        else video.src = blobUrl;
+
+        video.load();
+        markReady();
       } catch {
-        return null;
+        /* Let the browser buffer the file itself if streaming fails. */
+        markReady();
       }
     }
 
-    const windowLoaded = new Promise((resolve) => {
-      if (document.readyState === "complete") resolve();
-      else window.addEventListener("load", resolve, { once: true });
-    });
-
-    const mediaReady = Promise.all([
-      prefetch(videoFile).then((blobUrl) => {
-        if (!blobUrl || !video) return;
-        if (videoSource) videoSource.src = blobUrl;
-        else video.src = blobUrl;
-        video.load();
-      }),
-      prefetch(audioFile).then((blobUrl) => {
-        if (blobUrl && audio) audio.src = blobUrl;
-      }),
-    ]);
-
-    Promise.all([mediaReady, windowLoaded])
-      .catch(() => undefined)
-      .finally(markReady);
-
-    /* Never lock guests out forever if the connection is broken */
-    readyTimer = window.setTimeout(markReady, 45000);
+    bufferVideo();
 
     function revealContent() {
       if (revealed) return;
@@ -175,11 +215,15 @@
       hero.classList.add("content-revealed");
       document.body.classList.remove("intro-locked");
       hero.classList.remove("is-loading");
+      fadePoster();
     }
 
     function openInvitation() {
       if (!ready || opened) return;
       opened = true;
+
+      /* Stop the progress download; the video element streams from here. */
+      controller.abort();
 
       hero.classList.remove("is-closed");
       hero.classList.add("is-open");
@@ -192,11 +236,18 @@
         .catch(updateMusicControl);
 
       if (video) {
-        video.play().catch(() => undefined);
+        video.addEventListener("playing", fadePoster, { once: true });
         video.addEventListener("ended", revealContent, { once: true });
         video.addEventListener("error", revealContent, { once: true });
+
+        video.play().catch(() => {
+          fadePoster();
+          revealContent();
+        });
+
         window.setTimeout(revealContent, 8300);
       } else {
+        fadePoster();
         window.setTimeout(revealContent, 700);
       }
     }

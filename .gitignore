@@ -2,5 +2,6 @@
 Thumbs.db
 *.tmp
 *.log
-.vscode/
 .idea/
+config.bat
+node_modules

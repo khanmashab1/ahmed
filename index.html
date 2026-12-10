@@ -19,7 +19,7 @@
 
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/css/fonts.css" />
-    <link rel="stylesheet" href="./assets/css/engagement.css?v=3" />
+    <link rel="stylesheet" href="./assets/css/engagement.css?v=4" />
 
     <script>
       if ("scrollRestoration" in history) {
@@ -28,13 +28,13 @@
       window.scrollTo(0, 0);
     </script>
 
-    <script src="./assets/js/config.js?v=102" defer></script>
-    <script src="./assets/js/app.js?v=102" defer></script>
+    <script src="./assets/js/config.js?v=103" defer></script>
+    <script src="./assets/js/app.js?v=103" defer></script>
   </head>
 
   <body class="intro-locked">
     <main id="invitation">
-      <audio id="backgroundMusic" src="./media/music-placeholder.mp3" loop preload="none"></audio>
+      <audio id="backgroundMusic" src="./media/music-placeholder.mp3" loop preload="metadata"></audio>
 
       <button
         id="musicToggle"
@@ -57,6 +57,14 @@
         <video id="introVideo" class="hero-video" poster="./media/intro-placeholder.webp" muted playsinline preload="none">
           <source id="introVideoSource" src="./media/intro-placeholder.mp4" type="video/mp4" />
         </video>
+        <img
+          id="doorPoster"
+          class="door-poster"
+          src="./media/intro-placeholder.webp"
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+        />
         <div class="hero-veil"></div>
 
         <div class="hero-frame" aria-hidden="true"></div>

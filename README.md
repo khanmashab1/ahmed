@@ -4,8 +4,8 @@ A complete, self-contained digital engagement invitation with a white-and-gold t
 
 ## Features
 
-- **Preloaded Opening**: The full video and music download before the "Tap to open" button unlocks, so playback stays smooth on slow connections (with a safety fallback).
-- **Video Hero**: A tap-to-open door video leads into the invitation, with a poster image shown instantly while loading.
+- **Fast Opening**: Only the compressed intro video (~1.1 MB) is buffered, with a live download percentage, and the button unlocks within 7 seconds even on very slow connections. Music streams in the background after the tap.
+- **Video Hero**: A tap-to-open door video leads into the invitation. The poster image stays visible until the first video frame plays, then cross-fades away.
 - **Qur'anic Verse**: Surah Ar-Rum 30:21, with Arabic, translation, and reference.
 - **Scratch-to-Reveal Date**: An interactive canvas that reveals the engagement date with a petal celebration, plus a one-tap "Add to Calendar" (.ics) download.
 - **Live Countdown**: Days, hours, minutes, and seconds until the engagement, kept on one row on every screen size.
@@ -29,7 +29,8 @@ A complete, self-contained digital engagement invitation with a white-and-gold t
 │       ├── config.js           # All content, dates, links, and colors
 │       └── app.js              # Opening gate, scratch card, countdown, effects
 └── media/
-    ├── intro-placeholder.mp4   # Door intro video
+    ├── intro-optimized.mp4     # Compressed door intro video (720x1280, used by the page)
+    ├── intro-placeholder.mp4   # Original full-quality source video
     ├── intro-placeholder.webp  # Intro poster image
     └── music-placeholder.mp3   # Background music
 ```
@@ -54,7 +55,7 @@ window.INVITATION_CONFIG = {
     time: "07:00 PM",
   },
   media: {
-    introVideo: "./media/intro-placeholder.mp4",
+    introVideo: "./media/intro-optimized.mp4",
     introPoster: "./media/intro-placeholder.webp",
     music: "./media/music-placeholder.mp3",
   },
@@ -64,7 +65,7 @@ window.INVITATION_CONFIG = {
 };
 ```
 
-To swap media, replace the files in `media/` (or point `config.media` at new paths). The opening screen waits until the full video and music files are downloaded, then enables the tap button.
+To swap media, replace the files in `media/` (or point `config.media` at new paths). Keep the intro video compressed (720x1280, H.264, `+faststart`) so the opening gate unlocks quickly; the source 1080x1920 file can stay in `media/` as a master.
 
 ## Run Locally
 
