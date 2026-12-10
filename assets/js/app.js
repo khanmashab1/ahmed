@@ -220,10 +220,6 @@
       });
       select("#dateActions")?.removeAttribute("hidden");
 
-      if (new URLSearchParams(window.location.search).has("flat")) {
-        hero.style.minHeight = "900px";
-      }
-
       const scrollTarget = new URLSearchParams(window.location.search).get("scrollto");
       if (scrollTarget) {
         const target = document.querySelector(scrollTarget);
